@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SKUMAP - Sri Krishnadevaraya University Campus Navigation System">
+    <title>SKUMAP - Sri Krishnadevaraya University Navigation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --blue: #667eea;
+            --purple: #764ba2;
+            --orange: #ff9800;
+            --pink: #e91e63;
+            --green: #4caf50;
+            --yellow: #ffc107;
+            --cyan: #00bcd4;
+            --lime: #8bc34a;
+            --red: #ff5722;
+            --radius-sm: 12px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --radius-pill: 50px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.1);
+            --shadow-xl: 0 20px 60px rgba(0,0,0,0.12);
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: var(--font);
+            background: #ffffff;
+            color: #1a1a2e;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 40%, rgba(102,126,234,0.04) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,152,0,0.03) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(76,175,80,0.03) 0%, transparent 50%);
+            animation: bgShift 25s ease-in-out infinite alternate;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0,0); }
+            100% { transform: translate(-3%,-3%); }
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--blue);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 9999;
+            text-decoration: none;
+            transition: top 0.2s;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        *:focus-visible {
+            outline: 3px solid var(--blue);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        *:focus:not(:focus-visible) {
+            outline: none;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 2rem;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .site-title {
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--blue), var(--purple), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+
+        .hamburger {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            background: none;
+            border: none;
+            min-width: 44px;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hamburger span {
+            width: 26px;
+            height: 2.5px;
+            background: #888;
+            border-radius: 3px;
+            transition: all var(--transition);
+        }
+
+        .hamburger:hover span {
+            background: #333;
+        }
+
+        .hamburger[aria-expanded="true"] span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger[aria-expanded="true"] span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger[aria-expanded="true"] span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            max-width: 85vw;
+            height: 100vh;
+            background: #fff;
+            border-left: 1px solid rgba(0,0,0,0.08);
+            transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+            z-index: 2000;
+            padding: 2rem;
+            box-shadow: -8px 0 40px rgba(0,0,0,0.08);
+            overflow-y: auto;
+        }
+
+        .sidebar[aria-hidden="false"] {
+            right: 0;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: 0.8rem;
+            right: 1rem;
+            font-size: 1.6rem;
+            color: #888;
+            cursor: pointer;
+            background: none;
+            border: none;
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all var(--transition);
+        }
+
+        .sidebar-close:hover {
+            background: rgba(0,0,0,0.05);
+            color: #333;
+        }
+
+        .sidebar-nav {
+            margin-top: 3.5rem;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            color: #555;
+            text-decoration: none;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 0.4rem;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all var(--transition);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a:focus-visible {
+            background: rgba(102,126,234,0.08);
+            color: var(--blue);
+            transform: translateX(4px);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.35);
+            z-index: 1500;
+            display: none;
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* SEARCH */
+        .search-container {
+            text-align: center;
+            padding: 45px 20px 18px;
+        }
+
+        .search-container h2 {
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--blue), var(--pink), var(--orange), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .search-container .subtitle {
+            font-size: 0.95rem;
+            color: #999;
+            font-weight: 300;
+            margin-bottom: 28px;
+        }
+
+        .search-wrapper {
+            max-width: 540px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-wrapper .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: #bbb;
+            pointer-events: none;
+            transition: color var(--transition);
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 14px 50px 14px 50px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(0,0,0,0.08);
+            background: #f7f8fb;
+            color: #1a1a2e;
+            font-size: 1rem;
+            font-family: var(--font);
+            outline: none;
+            transition: all var(--transition);
+        }
+
+        .search-bar::placeholder {
+            color: #b0b0c0;
+        }
+
+        .search-bar:focus {
+            border-color: rgba(102,126,234,0.45);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(102,126,234,0.08);
+        }
+
+        .search-bar:focus ~ .search-icon {
+            color: var(--blue);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.06);
+            border: none;
+            color: #888;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            min-width: 30px;
+        }
+
+        .clear-search:hover {
+            background: rgba(233,30,99,0.12);
+            color: var(--pink);
+        }
+
+        .clear-search.visible {
+            display: flex;
+        }
+
+        .search-results {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 14px;
+            max-height: 260px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 12px 18px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            transition: background 0.15s;
+            color: #555;
+            min-height: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .search-result-item:hover,
+        .search-result-item:focus {
+            background: rgba(102,126,234,0.06);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item strong {
+            color: #1a1a2e;
+            font-size: 0.95rem;
+        }
+
+        .search-result-item small {
+            color: #999;
+            font-size: 0.8rem;
+        }
+
+        /* FILTER NAV */
+        .filter-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 8px 20px 32px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .filter-btn {
+            padding: 10px 22px;
+            border-radius: var(--radius-pill);
+            border: none;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: all var(--transition);
+            box-shadow: var(--shadow-sm);
+            opacity: 1;
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            opacity: 1;
+        }
+
+        .filter-btn:active {
+            transform: translateY(0);
+        }
+
+        .filter-btn.active {
+            opacity: 1;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-1px);
+        }
+
+        .filter-btn[data-filter="all"] {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+        }
+
+        .filter-btn[data-filter="engineering"] {
+            background: linear-gradient(135deg, #2196F3, var(--cyan));
+        }
+
+        .filter-btn[data-filter="science"] {
+            background: linear-gradient(135deg, var(--green), var(--lime), var(--yellow));
+        }
+
+        .filter-btn[data-filter="arts"] {
+            background: linear-gradient(135deg, var(--pink), var(--red));
+        }
+
+        .filter-btn[data-filter="facility"] {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+        }
+
+        .filter-btn[data-filter="admin"] {
+            background: linear-gradient(135deg, var(--orange), var(--yellow));
+            color: #5a3e00;
+        }
+
+        .filter-btn[data-filter="atal"] {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f, #c44569);
+        }
+
+        .result-count {
+            text-align: center;
+            font-size: 0.82rem;
+            color: #aaa;
+            margin-bottom: 22px;
+        }
+
+        .result-count span {
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        /* CARDS */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+            gap: 22px;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px 70px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            transition: height var(--transition);
+        }
+
+        .card[data-category="engineering"]::before {
+            background: linear-gradient(90deg, #2196F3, var(--cyan), var(--blue));
+        }
+
+        .card[data-category="science"]::before {
+            background: linear-gradient(90deg, var(--green), var(--lime), var(--yellow));
+        }
+
+        .card[data-category="arts"]::before {
+            background: linear-gradient(90deg, var(--pink), var(--red), var(--orange));
+        }
+
+        .card[data-category="facility"]::before {
+            background: linear-gradient(90deg, var(--purple), var(--pink), var(--red));
+        }
+
+        .card[data-category="admin"]::before {
+            background: linear-gradient(90deg, var(--orange), var(--yellow), var(--purple));
+        }
+
+        .card[data-category="atal"]::before {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a6f, #c44569);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card:hover::before {
+            height: 5px;
+        }
+
+        .card.hide {
+            opacity: 0;
+            transform: scale(0.85);
+            pointer-events: none;
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+
+        .card.show {
+            opacity: 1;
+            transform: scale(1);
+            animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards;
+        }
+
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: scale(0.93) translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .card-inner {
+            position: relative;
+            z-index: 1;
+            padding: 26px 22px;
+            text-align: center;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 140px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 1rem;
+            margin: 0 auto 18px;
+            letter-spacing: 0.5px;
+            transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.02);
+        }
+
+        .card-image.placeholder {
+            background-size: auto;
+        }
+
+        .card[data-category="engineering"] .card-image.placeholder {
+            background: linear-gradient(135deg, var(--blue), #2196F3);
+        }
+
+        .card[data-category="science"] .card-image.placeholder {
+            background: linear-gradient(135deg, var(--green), var(--cyan));
+        }
+
+        .card[data-category="arts"] .card-image.placeholder {
+            background: linear-gradient(135deg, var(--pink), var(--red));
+        }
+
+        .card[data-category="facility"] .card-image.placeholder {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+        }
+
+        .card[data-category="admin"] .card-image.placeholder {
+            background: linear-gradient(135deg, var(--orange), var(--yellow));
+            color: #5a3000;
+        }
+
+        .card[data-category="atal"] .card-image.placeholder {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        }
+
+        .card-category-tag {
+            display: inline-block;
+            padding: 4px 13px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .tag-engineering {
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+        }
+
+        .tag-science {
+            background: linear-gradient(135deg, var(--green), var(--lime));
+        }
+
+        .tag-arts {
+            background: linear-gradient(135deg, var(--pink), var(--red));
+        }
+
+        .tag-facility {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+        }
+
+        .tag-admin {
+            background: linear-gradient(135deg, var(--orange), var(--yellow));
+            color: #5a3000;
+        }
+
+        .tag-atal {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 0.88rem;
+            color: #666;
+            line-height: 1.7;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease, padding 0.3s ease;
+            padding: 0 4px;
+        }
+
+        .card-description.open {
+            max-height: 200px;
+            opacity: 1;
+            padding: 8px 4px 18px;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 44px;
+        }
+
+        .btn-primary {
+            background: #f0f1f5;
+            color: #555;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .btn-primary:hover {
+            background: #e8e9f0;
+            color: #333;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary .chevron {
+            display: inline-block;
+            transition: transform var(--transition);
+            font-size: 0.65rem;
+        }
+
+        .btn-primary.expanded .chevron {
+            transform: rotate(180deg);
+        }
+
+        .btn-primary.expanded {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(102,126,234,0.3);
+            transform: translateY(-2px);
+        }
+
+        .card[data-category="engineering"] .btn-secondary {
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+        }
+
+        .card[data-category="science"] .btn-secondary {
+            background: linear-gradient(135deg, var(--green), var(--cyan));
+        }
+
+        .card[data-category="arts"] .btn-secondary {
+            background: linear-gradient(135deg, var(--pink), var(--orange));
+        }
+
+        .card[data-category="facility"] .btn-secondary {
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+        }
+
+        .card[data-category="admin"] .btn-secondary {
+            background: linear-gradient(135deg, var(--orange), var(--red));
+        }
+
+        .card[data-category="atal"] .btn-secondary {
+            background: linear-gradient(135deg, #ff6b6b, #c44569);
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 70px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .no-results.visible {
+            display: block;
+        }
+
+        .no-results .emoji {
+            font-size: 3rem;
+            margin-bottom: 14px;
+        }
+
+        .no-results h3 {
+            font-size: 1.2rem;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .no-results p {
+            color: #bbb;
+            font-size: 0.9rem;
+        }
+
+        .highlight {
+            animation: highlight 1.8s ease;
+        }
+
+        @keyframes highlight {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); box-shadow: 0 12px 40px rgba(102,126,234,0.18); }
+        }
+
+        /* Map Card */
+        .map-card {
+            grid-column: 1 / -1;
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all 0.4s;
+        }
+
+        .map-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .map-card-inner {
+            padding: 22px;
+            text-align: center;
+        }
+
+        .map-card-inner h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--blue), var(--pink), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .map-card-inner p {
+            color: #999;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+        }
+
+        .map-card iframe {
+            width: 100%;
+            height: 320px;
+            border: none;
+            border-radius: var(--radius-sm);
+        }
+
+        /* About Page */
+        .page-content {
+            display: none;
+            max-width: 820px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .page-content h1 {
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--blue), var(--pink), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-content p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .page-content h2 {
+            margin-top: 2rem;
+            background: linear-gradient(135deg, var(--blue), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .page-content ul {
+            line-height: 2.2;
+            color: #666;
+            margin-left: 1.5rem;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 10px 22px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: #fff;
+            text-decoration: none;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+            min-height: 44px;
+        }
+
+        .back-button:hover {
+            box-shadow: 0 6px 20px rgba(102,126,234,0.3);
+            transform: translateY(-2px);
+        }
+
+        .home-content.hidden {
+            display: none;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #ccc;
+            padding: 2.5rem 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.8rem;
+            color: #fff;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: #99a;
+            text-decoration: none;
+            line-height: 1.9;
+            display: block;
+            font-size: 0.88rem;
+        }
+
+        .footer-section a:hover {
+            color: var(--blue);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 0.8rem;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-decoration: none;
+        }
+
+        .social-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: #99a;
+            transition: fill var(--transition);
+        }
+
+        .social-icon:hover {
+            background: rgba(102,126,234,0.15);
+            border-color: rgba(102,126,234,0.2);
+            transform: translateY(-2px);
+        }
+
+        .social-icon:hover svg {
+            fill: var(--blue);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1.2rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.82rem;
+            color: #667;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 0.7rem 1rem;
+            }
+
+            .cards-container {
+                gap: 16px;
+                padding: 0 16px 50px;
+            }
+
+            .filter-nav {
+                gap: 8px;
+                padding: 8px 16px 28px;
+            }
+
+            .filter-btn {
+                padding: 9px 16px;
+                font-size: 0.8rem;
+            }
+
+            .map-card iframe {
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .card-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1a2e;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <div class="logo-section">
+            <div class="logo" aria-hidden="true">SKU</div>
+            <h1 class="site-title">SKUMAP</h1>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <span></span><span></span><span></span>
+        </button>
+    </header>
+
+    <div class="sidebar" id="sidebar" role="dialog" aria-label="Navigation menu" aria-hidden="true">
+        <button class="sidebar-close" id="sidebarClose" aria-label="Close navigation menu">&times;</button>
+        <nav class="sidebar-nav" aria-label="Site navigation">
+            <a href="#" data-page="home">🏠SKU LOCS</a>
+            <a href="#" data-page="about">ℹ️ About Us</a>
+        </nav>
+    </div>
+
+    <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+    <main id="main-content">
+        <div class="home-content" id="homeContent">
+            <section class="search-container" aria-label="Search departments">
+                <h2>Navigate SK UNIVERSITY</h2>
+                <p class="subtitle">Find any department, lab, or facility instantly</p>
+                <div class="search-wrapper" role="search">
+                    <input type="text" class="search-bar" id="searchBar" placeholder="Search departments, labs, offices..." autocomplete="off" aria-label="Search campus locations" maxlength="100">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
+                    <button class="clear-search" id="clearSearch" aria-label="Clear search">&times;</button>
+                    <div class="search-results" id="searchResults" role="listbox" aria-label="Search suggestions"></div>
+                </div>
+            </section>
+
+            <nav class="filter-nav" aria-label="Filter by category">
+                <button class="filter-btn active" data-filter="all" aria-pressed="true">All Places</button>
+                <button class="filter-btn" data-filter="engineering" aria-pressed="false">⚙️ Engineering</button>
+                <button class="filter-btn" data-filter="science" aria-pressed="false">🔬 Science</button>
+                <button class="filter-btn" data-filter="arts" aria-pressed="false">🎨 Arts</button>
+                <button class="filter-btn" data-filter="facility" aria-pressed="false">🏛️ Facilities</button>
+                <button class="filter-btn" data-filter="admin" aria-pressed="false">📋 Admin</button>
+                <button class="filter-btn" data-filter="atal" aria-pressed="false">🚀 ATAL Lab</button>
+            </nav>
+
+            <div class="result-count" id="resultCount" aria-live="polite">Showing <span>0</span> places</div>
+
+            <div class="cards-container" id="cardsContainer">
+                <!-- Map Card -->
+                <div class="map-card">
+                    <div class="map-card-inner">
+                        <h2>📍 SK University Main Gate</h2>
+                        <p>Your starting point — explore the campus from here</p>
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1927.8940084847957!2d77.64585711138774!3d14.60960537920219!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb14b31639c8d41%3A0x37dbf24a089a6545!2sSKU%20main%20gate%20and%20Bus%20stop!5e1!3m2!1sen!2sin!4v1771825121222!5m2!1sen!2sin" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="SK University Main Gate Map"></iframe>
+                    </div>
+                </div>
+
+                <!-- Administrative Building -->
+                <div class="card show" data-category="admin" data-keywords="administrative building ambedkar bhavan administration office registrar governance" data-title="Administrative Building">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">ADMIN</div>
+                        <span class="card-category-tag tag-admin">Admin</span>
+                        <h3 class="card-title">Administrative Building</h3>
+                        <p class="card-subtitle">Ambedkar Bhavan</p>
+                        <p class="card-description">Main administrative headquarters of the university. Handles university governance, registrar office, academic approvals and official documentation. This is usually the first stop for visitors seeking official information.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/6JbUChrXbkTc29PWA" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vice Chancellor Office -->
+                <div class="card show" data-category="admin" data-keywords="vice chancellor office vc head university administration leadership" data-title="Vice Chancellor Office">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">VC</div>
+                        <span class="card-category-tag tag-admin">Admin</span>
+                        <h3 class="card-title">Vice Chancellor Office</h3>
+                        <p class="card-subtitle">Office of the Head</p>
+                        <p class="card-description">Office of the Head of the University. Major policy decisions and academic approvals are taken here. High-level administrative meetings are conducted in this office.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/6JbUChrXbkTc29PWA" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Examination Section -->
+                <div class="card show" data-category="admin" data-keywords="examination section dysr building exam results certificates hall tickets ap pgcet" data-title="Examination Section">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">EXAM</div>
+                        <span class="card-category-tag tag-admin">Admin</span>
+                        <h3 class="card-title">Examination Section</h3>
+                        <p class="card-subtitle">D.Y.S.R Building & New Exam Building</p>
+                        <p class="card-description">University examination branch. Manages hall tickets, results, certificates and transcripts. All UG & PG examination activities are controlled here. Conducts University Exams & AP PGCET related processes.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/JQsx4HB3iJ177tvc9" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- M.Sc Computer Science (PG) -->
+                <div class="card show" data-category="science" data-keywords="msc computer science pg course department postgraduate ap pgcet programming software data science ai college" data-title="M.Sc Computer Science">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">CS PG</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Computer Science</p>
+                        <p class="card-description">Postgraduate department offering M.Sc Computer Science with focus on advanced programming, algorithms, core computer science. <h1>Entrance: AP PGCET</h1> (PG Course).</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/JmyM2Sjy5EwXYR476" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Engineering Departments -->
+                <div class="card show" data-category="engineering" data-keywords="engineering departments technical education ap eamcet laboratories practical college" data-title="Engineering Departments">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">ENGG</div>
+                        <span class="card-category-tag tag-engineering">Engineering</span>
+                        <h3 class="card-title">College of Engineering & Technology</h3>
+                        <p class="card-subtitle">Engineering Departments</p>
+                        <p class="card-description">Core engineering branches (varies by program). Technical education with practical training. Industry-oriented curriculum and labs.<h1> Entrance: AP EAMCET</h1></p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/XHQQRNzaNwrR9KvC7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chemistry -->
+                <div class="card show" data-category="science" data-keywords="chemistry department organic inorganic physical ap pgcet laboratory research college" data-title="Chemistry">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">CHEM</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Chemistry</p>
+                        <p class="card-description">Research and teaching in organic, inorganic and physical chemistry. Equipped with laboratory facilities. Offers M.Sc and Ph.D programs. <h1>Entrance: AP PGCET</h1></p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/bXo9eRn719te2i1w6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physics -->
+                <div class="card show" data-category="science" data-keywords="physics department theoretical applied material science electronics ap pgcet college" data-title="Physics">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">PHY</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Physics</p>
+                        <p class="card-description">Focuses on theoretical and applied physics. Provides research in material science and electronics. Offers M.Sc and doctoral programs. <h1>Entrance: AP PGCET</h1></p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/r1AgvuVkmyEHXwJZ7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mathematics -->
+                <div class="card show" data-category="science" data-keywords="mathematics department pure applied computational ap pgcet analytical college" data-title="Mathematics">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">MATH</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Mathematics</p>
+                        <p class="card-description">Advanced studies in pure and applied mathematics. Offers M.Sc Mathematics and research programs. Strong focus on analytical and computational skills. <h1>Entrance: AP PGCET</h1></p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/gcdy5tc4wT7CmxfJ7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Electronics -->
+                <div class="card show" data-category="science" data-keywords="electronics department communication systems ap pgcet laboratory college" data-title="Electronics">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">ELEC</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Electronics</p>
+                        <p class="card-description">Covers electronic systems and communication technology. Offers M.Sc Electronics. Provides practical lab-based training. Entrance: AP PGCET</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/fdyX4KbD9Sd2GFDp8" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instrumentation -->
+                <div class="card show" data-category="science" data-keywords="instrumentation department measurement control systems ap pgcet industrial college" data-title="Instrumentation">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">INST</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Instrumentation</p>
+                        <p class="card-description">Specialized in measurement and control systems. Hands-on training in instrumentation technology. Supports industrial and research applications. Entrance: AP PGCET</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.google.com?q=Sri+Krishnadevaraya+University+Instrumentation+Department" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polymer Science -->
+                <div class="card show" data-category="science" data-keywords="polymer science department materials plastics technology ap pgcet research college" data-title="Polymer Science">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">POLY</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Polymer Science</p>
+                        <p class="card-description">Studies plastics, materials and polymer technology. Research-oriented department. Focus on industrial polymer applications.<h1>Entrance: AP PGCET</h1></p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/o6zME764rzmfkEZm9" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biotechnology -->
+                <div class="card show" data-category="science" data-keywords="biotechnology department genetics microbiology ap pgcet laboratory research college" data-title="Biotechnology">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">BIO</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Sciences</h3>
+                        <p class="card-subtitle">Department of Biotechnology</p>
+                        <p class="card-description">Biological sciences with modern laboratory techniques. Offers M.Sc and research programs. Focus on genetics, microbiology and applied biotech.,<h1> Entrance: AP PGCET</h1></p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/UheHe8cwNkK3DDa36" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Commerce -->
+                <div class="card show" data-category="arts" data-keywords="commerce department business finance accounting ap pgcet banking corporate college" data-title="Commerce">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">COM</div>
+                        <span class="card-category-tag tag-arts">Arts</span>
+                        <h3 class="card-title">College of Arts</h3>
+                        <p class="card-subtitle">Department of Commerce</p>
+                        <p class="card-description">Focuses on business, finance and accounting education. Offers M.Com and research programs. Prepares students for banking, finance and corporate careers. Entrance: AP PGCET</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/ZVjVb76zSijS6T3z5" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Economics -->
+                <div class="card show" data-category="arts" data-keywords="economics department policy development ap pgcet research applied college" data-title="Economics">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">ECO</div>
+                        <span class="card-category-tag tag-arts">Arts</span>
+                        <h3 class="card-title">College of Arts</h3>
+                        <p class="card-subtitle">Department of Economics</p>
+                        <p class="card-description">Studies economic theory, policy and development. Offers M.A Economics and Ph.D programs. Focuses on research in development and applied economics. Entrance: AP PGCET</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/KPLCJwXUd93RkEg28" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Law College -->
+                <div class="card show" data-category="arts" data-keywords="law college llb llm legal studies ap lawcet pg course judiciary" data-title="Law College">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">LAW</div>
+                        <span class="card-category-tag tag-arts">Arts</span>
+                        <h3 class="card-title">College of Law</h3>
+                        <p class="card-subtitle">Department of Law</p>
+                        <p class="card-description">Offers undergraduate and postgraduate law programs with strong focus on legal practice, case studies, and judiciary exams. Entrance: AP LAWCET / PG LAWCET.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/jJUraQwfJXipyySY9" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pharmacy -->
+                <div class="card show" data-category="science" data-keywords="pharmacy pharmaceutical drug research ap eamcet bpharmacy mpharmacy pharmd college" data-title="Pharmacy">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">PHARMA</div>
+                        <span class="card-category-tag tag-science">Science</span>
+                        <h3 class="card-title">College of Pharmaceutical Sciences</h3>
+                        <p class="card-subtitle">Department of Pharmacy</p>
+                        <p class="card-description">Pharmaceutical sciences and drug research. Offers B.Pharmacy, M.Pharmacy and Pharm.D. Equipped with research and lab facilities. Entrance: AP EAMCET</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/o2oaycvA2SWaENfk8" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physical Education -->
+                <div class="card show" data-category="facility" data-keywords="physical education sports science fitness ap pecet bped mped grounds college" data-title="Physical Education">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">PE</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">College of Physical Education</h3>
+                        <p class="card-subtitle">Department of Physical Education</p>
+                        <p class="card-description"><h1>GROUND KALA VEDIKA</H1>Sports science and physical training programs. Offers B.P.Ed and M.P.Ed courses. Includes sports grounds and fitness facilities. Entrance: AP PECET</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/4CrvZhwP6YY1ZjLx5" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Distance Education -->
+                <div class="card show" data-category="arts" data-keywords="distance education remote learning online merit based flexible college" data-title="Distance Education">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">DE</div>
+                        <span class="card-category-tag tag-arts">Arts</span>
+                        <h3 class="card-title">College of Distance Education</h3>
+                        <p class="card-subtitle">Department of Distance Education</p>
+                        <p class="card-description">Provides flexible education for working professionals and remote learners. Offers UG & PG programs through distance mode. Supports study materials and exam coordination. Entrance: Merit Based Admission</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/czMeGaceEcZVFRDN7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ATAL Incubation Centre -->
+                <div class="card show" data-category="atal" data-keywords="atal incubation centre innovation startup entrepreneurship mentoring funding lab technology" data-title="ATAL Incubation Centre">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">ATAL</div>
+                        <span class="card-category-tag tag-atal">ATAL Lab</span>
+                        <h3 class="card-title">ATAL Incubation Centre</h3>
+                        <p class="card-subtitle">Innovation & Startup Support</p>
+                        <p class="card-description">Innovation and startup support center. Encourages entrepreneurship among students. Supports startup mentoring and funding guidance. State-of-the-art lab facilities for research and development.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.google.com?q=Sri+Krishnadevaraya+University+ATAL+Incubation+Centre" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Central Library -->
+                <div class="card show" data-category="facility" data-keywords="library central books journals digital resources reading hall research" data-title="Central Library">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">LIB</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">Central Library</h3>
+                        <p class="card-subtitle">SKU Central Library</p>
+                        <p class="card-description">Main knowledge and research hub of the university. Contains books, journals and digital resources. Provides reading halls and research support.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/7Xcmy3HeFSCXcoJg8" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+ <!-- DEPT OF Library -->
+                <div class="card show" data-category="science" data-keywords=" dept library central books journals digital resources reading hall research" data-title="Central Library">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">LIB</div>
+                        <span class="card-category-tag tag-science">ecience</span>
+                        <h3 class="card-title">DEPT OF Library sciences</h3>
+                        <p class="card-subtitle">Library</p>
+                        <p class="card-description">Main knowledge and research hub of the university. Contains courses of library sciences</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/REcnLczMtnLKZhha7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Central Hostel Office -->
+                <div class="card show" data-category="facility" data-keywords="hostel office ntr bhavan accommodation room allotment student" data-title="Central Hostel Office">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">HOST</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">Central Hostel Office</h3>
+                        <p class="card-subtitle">NTR Bhavan</p>
+                        <p class="card-description">Manages hostel admissions and room allotments. Supervises student accommodation services.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/iv2ajMiu2RJTeCUZ8" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Central Mess -->
+                <div class="card show" data-category="facility" data-keywords="mess dining food service hostel students affordable" data-title="Central Mess">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">MESS</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">Central Mess</h3>
+                        <p class="card-subtitle">Student Dining</p>
+                        <p class="card-description">Provides food services for hostel students. Affordable and organized dining system.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/dNwrLimdYGfcxxJL7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKU Canteen -->
+                <div class="card show" data-category="facility" data-keywords="canteen snacks refreshments food student gathering" data-title="SKU Canteen">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">CANT</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">SKU Canteen</h3>
+                        <p class="card-subtitle">Campus Canteen</p>
+                        <p class="card-description">Snacks and refreshments for students. Common student gathering place.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/SDDzDX9byEuoCugJ7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- University Gym -->
+                <div class="card show" data-category="facility" data-keywords="gym fitness center physical health exercise workout" data-title="University Gym">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">GYM</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">University Gym</h3>
+                        <p class="card-subtitle">Fitness Center</p>
+                        <p class="card-description">Fitness center for students and staff. Supports physical health activities.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/S6563kc9rGTN2Yxb8" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SKU Auditorium -->
+                <div class="card show" data-category="facility" data-keywords="auditorium seminar bhuvanavijayam cultural programs events venue" data-title="SKU Auditorium">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">AUD</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">SKU Auditorium</h3>
+                        <p class="card-subtitle">University Auditorium<h3> BHUVANAVIJAYAM </h3></p>
+                        <p class="card-description">Venue for seminars and cultural programs. Used for official university events.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/c6VjhBZrreQVK86Y7" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- University Health Center -->
+                <div class="card show" data-category="facility" data-keywords="health center hospital medical services emergency healthcare doctor" data-title="University Health Center">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">MED</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">sku hospital</h3>
+                        <p class="card-subtitle">Hospital</p>
+                        <p class="card-description">Provides medical support for students. Basic healthcare and emergency services available.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/5zz2EUQ3VpVQfLNn9" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Union ATM -->
+                <div class="card show" data-category="facility" data-keywords="atm bank union banking cash withdrawal" data-title="Union ATM">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">ATM</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">Union ATM</h3>
+                        <p class="card-subtitle">Banking Services</p>
+                        <p class="card-description">ATM facility for cash withdrawal and banking services on campus.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/Zw821BRkad7m1PmK6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Union Bank (2 branches) -->
+                <div class="card show" data-category="facility" data-keywords="union bank banking services financial transactions branch 1" data-title="Union Bank ">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">UB1</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">Union Bank near ADMINISTRATIVE BUILDING</h3>
+                        <p class="card-subtitle">Banking Services</p>
+                        <p class="card-description">Full service bank branch on campus for financial transactions and banking services.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/JeKCPGSAPcLrYDF87" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Union Bank Branch 2 -->
+                <div class="card show" data-category="facility" data-keywords="union bank banking services financial transactions branch 2" data-title="Union Bank ">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">UB2</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">Union Bank NEAR HOSPITAL</h3>
+                        <p class="card-subtitle">Banking Services</p>
+                        <p class="card-description">Union Bank branch on campus providing comprehensive banking services.FOR HOSTEL BILL PAYS </p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/aHCwoRqkuDeS9NHS6" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State Bank of India -->
+                <div class="card show" data-category="facility" data-keywords="state bank india sbi banking services financial transactions" data-title="State Bank of India">
+                    <div class="card-inner">
+                        <div class="card-image placeholder" aria-hidden="true">SBI</div>
+                        <span class="card-category-tag tag-facility">Facility</span>
+                        <h3 class="card-title">State Bank of India</h3>
+                        <p class="card-subtitle">SBI Banking Branch</p>
+                        <p class="card-description">State Bank of India branch on campus offering complete banking solutions and services.</p>
+                        <div class="card-buttons">
+                            <button class="btn btn-primary view-more-btn" aria-expanded="false">View More <span class="chevron" aria-hidden="true">▼</span></button>
+                            <a href="https://maps.app.goo.gl/3nANn2NZb4NkULMS8" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">📍 Navigate</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Results -->
+                <div class="no-results" id="noResults" role="status">
+                    <div class="emoji">🔍</div>
+                    <h3>No places found</h3>
+                    <p>Try a different search term or filter category</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div class="page-content" id="aboutPage">
+            <a href="#" class="back-button" data-page="home">← Back to Home</a>
+            <h1>About SKUMAP</h1>
+            <p>SKUMAP is an innovative campus navigation system designed to help visitors, students, and staff easily find their way around Sri Krishnadevaraya University campus in Anantapur, Andhra Pradesh.</p>
+            <p>Our mission is to make campus exploration intuitive and hassle-free. With SKUMAP, you can quickly locate any department, laboratory, office, or facility on campus.</p>
+            <p>Whether you're a prospective student visiting for the first time, a new admission exploring the campus, or a visitor looking for a specific department, SKUMAP is your trusted companion for seamless navigation.</p>
+            <h2>Our Features</h2>
+            <ul>
+                <li>Interactive search functionality with instant results</li>
+                <li>Category filter navigation for quick browsing</li>
+                <li>Detailed information about each department and facility</li>
+                <li>Direct Google Maps integration for navigation</li>
+                <li>Modern, responsive design for all devices</li>
+                <li>Easy-to-use interface with beautiful visuals</li>
+            </ul>
+        </div>
+    </main>
+
+    <footer role="contentinfo">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Sri Krishnadevaraya University</p>
+                <p>Anantapur, Andhra Pradesh</p>
+                <p>info@skuniversity.ac.in</p>
+            </div>
+            <div class="footer-section">
+                <h3>Connect</h3>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </a>
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Facebook">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 SKUMAP. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+    <script>
+        'use strict';
+
+        // UTILITY: Sanitize text to prevent XSS
+        function sanitize(str) {
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        // TOAST NOTIFICATION
+        var toastEl = document.getElementById('toast');
+        var toastTimer = null;
+
+        function showToast(msg, duration) {
+            duration = duration || 2500;
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toastEl.classList.remove('show');
+            }, duration);
+        }
+
+        // SIDEBAR
+        var hamburger = document.getElementById('hamburger');
+        var sidebar = document.getElementById('sidebar');
+        var overlay = document.getElementById('overlay');
+        var sidebarClose = document.getElementById('sidebarClose');
+
+        function openSidebar() {
+            hamburger.setAttribute('aria-expanded', 'true');
+            sidebar.setAttribute('aria-hidden', 'false');
+            overlay.classList.add('active');
+            sidebarClose.focus();
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSidebar() {
+            hamburger.setAttribute('aria-expanded', 'false');
+            sidebar.setAttribute('aria-hidden', 'true');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+            hamburger.focus();
+        }
+
+        hamburger.addEventListener('click', function() {
+            var isOpen = sidebar.getAttribute('aria-hidden') === 'false';
+            if (isOpen) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        sidebarClose.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+
+        // Close sidebar on Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (sidebar.getAttribute('aria-hidden') === 'false') {
+                    closeSidebar();
+                }
+                if (searchResults.classList.contains('active')) {
+                    searchResults.classList.remove('active');
+                    searchBar.focus();
+                }
+            }
+        });
+
+        // PAGE NAVIGATION
+        var homeContent = document.getElementById('homeContent');
+        var aboutPage = document.getElementById('aboutPage');
+        var navLinks = document.querySelectorAll('[data-page]');
+
+        navLinks.forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                var page = link.getAttribute('data-page');
+                if (page === 'home') {
+                    homeContent.classList.remove('hidden');
+                    aboutPage.classList.remove('active');
+                } else if (page === 'about') {
+                    homeContent.classList.add('hidden');
+                    aboutPage.classList.add('active');
+                }
+                closeSidebar();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // FILTER
+        var filterButtons = document.querySelectorAll('.filter-btn');
+        var cards = document.querySelectorAll('.card');
+        var searchBar = document.getElementById('searchBar');
+        var clearSearch = document.getElementById('clearSearch');
+        var searchResults = document.getElementById('searchResults');
+        var noResults = document.getElementById('noResults');
+        var resultCount = document.getElementById('resultCount');
+        var activeFilter = 'all';
+
+        filterButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                filterButtons.forEach(function(b) {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
+                activeFilter = btn.dataset.filter;
+                searchBar.value = '';
+                clearSearch.classList.remove('visible');
+                searchResults.classList.remove('active');
+                closeAllAccordions();
+                filterCards();
+            });
+        });
+
+        function filterCards() {
+            var visibleCount = 0;
+            cards.forEach(function(card) {
+                var category = card.dataset.category;
+                var shouldShow = activeFilter === 'all' || category === activeFilter;
+                if (shouldShow) {
+                    card.classList.remove('hide');
+                    card.classList.add('show');
+                    card.style.animationDelay = (visibleCount * 0.05) + 's';
+                    visibleCount++;
+                } else {
+                    card.classList.add('hide');
+                    card.classList.remove('show');
+                }
+            });
+            updateCount(visibleCount);
+        }
+
+        function searchFilterCards(query) {
+            var visibleCount = 0;
+            var q = query.toLowerCase();
+            cards.forEach(function(card) {
+                var title = (card.dataset.title || '').toLowerCase();
+                var keywords = (card.dataset.keywords || '').toLowerCase();
+                var category = (card.dataset.category || '').toLowerCase();
+                var descEl = card.querySelector('.card-description');
+                var desc = descEl ? descEl.textContent.toLowerCase() : '';
+                var match = title.indexOf(q) !== -1 || keywords.indexOf(q) !== -1 || 
+                            category.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
+                var filterMatch = activeFilter === 'all' || card.dataset.category === activeFilter;
+                if (match && filterMatch) {
+                    card.classList.remove('hide');
+                    card.classList.add('show');
+                    card.style.animationDelay = (visibleCount * 0.05) + 's';
+                    visibleCount++;
+                } else {
+                    card.classList.add('hide');
+                    card.classList.remove('show');
+                }
+            });
+            updateCount(visibleCount);
+        }
+
+        function updateCount(count) {
+            resultCount.innerHTML = 'Showing <span>' + count + '</span> place' + (count !== 1 ? 's' : '');
+            if (count === 0) {
+                noResults.classList.add('visible');
+            } else {
+                noResults.classList.remove('visible');
+            }
+        }
+
+        // SEARCH with debounce
+        var searchTimeout = null;
+        searchBar.addEventListener('input', function() {
+            var query = searchBar.value.trim();
+            if (searchTimeout) clearTimeout(searchTimeout);
+            if (query.length > 0) {
+                clearSearch.classList.add('visible');
+                searchTimeout = setTimeout(function() {
+                    searchFilterCards(query);
+                    showSearchDropdown(query);
+                }, 150);
+            } else {
+                clearSearch.classList.remove('visible');
+                searchResults.classList.remove('active');
+                filterCards();
+            }
+        });
+
+        clearSearch.addEventListener('click', function() {
+            searchBar.value = '';
+            clearSearch.classList.remove('visible');
+            searchResults.classList.remove('active');
+            filterButtons.forEach(function(b) {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed','false');
+            });
+            filterButtons[0].classList.add('active');
+            filterButtons[0].setAttribute('aria-pressed','true');
+            activeFilter = 'all';
+            closeAllAccordions();
+            filterCards();
+            searchBar.focus();
+        });
+
+        function showSearchDropdown(query) {
+            var q = query.toLowerCase();
+            var matches = [];
+            cards.forEach(function(card) {
+                var title = card.dataset.title;
+                var keywords = (card.dataset.keywords || '').toLowerCase();
+                var subtitleEl = card.querySelector('.card-subtitle');
+                var subtitle = subtitleEl ? subtitleEl.textContent : '';
+                var descEl = card.querySelector('.card-description');
+                var desc = descEl ? descEl.textContent.toLowerCase() : '';
+                if (title.toLowerCase().indexOf(q) !== -1 || keywords.indexOf(q) !== -1 ||
+                    subtitle.toLowerCase().indexOf(q) !== -1 || desc.indexOf(q) !== -1) {
+                    matches.push({title: title, subtitle: subtitle});
+                }
+            });
+
+            searchResults.innerHTML = '';
+            if (matches.length > 0) {
+                matches.forEach(function(m) {
+                    var item = document.createElement('div');
+                    item.className = 'search-result-item';
+                    item.setAttribute('role', 'option');
+                    item.setAttribute('tabindex', '0');
+                    item.dataset.cardTitle = m.title;
+                    var strong = document.createElement('strong');
+                    strong.textContent = m.title;
+                    var br = document.createElement('br');
+                    var small = document.createElement('small');
+                    small.textContent = m.subtitle;
+                    item.appendChild(strong);
+                    item.appendChild(br);
+                    item.appendChild(small);
+                    searchResults.appendChild(item);
+                });
+                searchResults.classList.add('active');
+            } else {
+                var noItem = document.createElement('div');
+                noItem.className = 'search-result-item';
+                noItem.textContent = 'No results found';
+                searchResults.appendChild(noItem);
+                searchResults.classList.add('active');
+            }
+        }
+
+        // Search result click - safe DOM approach
+        searchResults.addEventListener('click', handleSearchResultClick);
+        searchResults.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                handleSearchResultClick(e);
+            }
+        });
+
+        function handleSearchResultClick(e) {
+            var resultItem = e.target.closest('.search-result-item');
+            if (resultItem && resultItem.dataset.cardTitle) {
+                var cardTitle = resultItem.dataset.cardTitle;
+                var targetCard = null;
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].dataset.title === cardTitle) {
+                        targetCard = cards[i];
+                        break;
+                    }
+                }
+                if (targetCard) {
+                    filterButtons.forEach(function(b) {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed','false');
+                    });
+                    filterButtons[0].classList.add('active');
+                    filterButtons[0].setAttribute('aria-pressed','true');
+                    activeFilter = 'all';
+                    filterCards();
+                    searchResults.classList.remove('active');
+                    searchBar.value = '';
+                    clearSearch.classList.remove('visible');
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetCard.classList.add('highlight');
+                    setTimeout(function() {
+                        targetCard.classList.remove('highlight');
+                    }, 1800);
+                    showToast('Showing ' + cardTitle);
+                }
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.remove('active');
+            }
+        });
+
+        // ACCORDION
+        function closeAllAccordions() {
+            document.querySelectorAll('.card-description.open').forEach(function(d) {
+                d.classList.remove('open');
+            });
+            document.querySelectorAll('.view-more-btn.expanded').forEach(function(b) {
+                b.classList.remove('expanded');
+                b.setAttribute('aria-expanded', 'false');
+                b.innerHTML = 'View More <span class="chevron" aria-hidden="true">▼</span>';
+            });
+        }
+
+        var viewMoreButtons = document.querySelectorAll('.view-more-btn');
+        viewMoreButtons.forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var cardInner = btn.closest('.card-inner');
+                if (!cardInner) return;
+                var desc = cardInner.querySelector('.card-description');
+                if (!desc) return;
+                var isOpen = desc.classList.contains('open');
+                closeAllAccordions();
+                if (!isOpen) {
+                    desc.classList.add('open');
+                    btn.classList.add('expanded');
+                    btn.setAttribute('aria-expanded', 'true');
+                    btn.innerHTML = 'View Less <span class="chevron" aria-hidden="true">▼</span>';
+                }
+            });
+        });
+
+        // Init
+        filterCards();
+    </script>
+</body>
+</html>
+
